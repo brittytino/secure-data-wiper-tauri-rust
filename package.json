@@ -29,7 +29,7 @@
   "main": "index.js",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/brittytino/Wiper.git"
+    "url": "git+https://github.com/brittytino/secure-data-wiper-tauri-rust.git"
   },
   "keywords": [
     "wiping"
@@ -37,7 +37,7 @@
   "author": "brittytino",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/brittytino/Wiper/issues"
+    "url": "https://github.com/brittytino/secure-data-wiper-tauri-rust/issues"
   },
-  "homepage": "https://github.com/brittytino/Wiper#readme"
+  "homepage": "https://github.com/brittytino/secure-data-wiper-tauri-rust#readme"
 }
