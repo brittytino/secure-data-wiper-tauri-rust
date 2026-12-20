@@ -23,7 +23,7 @@
     "tailwindcss": "^4.1.13",
     "typescript": "~5.6.2",
     "vite": "^6.0.3",
-    "vue-tsc": "^2.1.10"
+    "vue-tsc": "^3.4.3"
   },
   "description": "sih problem solution",
   "main": "index.js",
