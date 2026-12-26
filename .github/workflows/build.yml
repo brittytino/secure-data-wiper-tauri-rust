@@ -1,18 +1,18 @@
 name: Build
 
-# Every push is tested and packaged. A tag such as v1.0.0 also publishes the
-# packages as a GitHub release, which is where the website's buttons point.
+# Every push is tested and packaged. When main holds a version that has not been
+# released yet, the packages are also published as a GitHub release, which is
+# where the website's buttons point.
 on:
   push:
     branches: ["**"]
-    tags: ["v*"]
 
 permissions:
   contents: read
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   CARGO_TERM_COLOR: never
@@ -84,9 +84,6 @@ jobs:
           workspaces: src-tauri
           key: ${{ matrix.name }}
       - run: npm ci
-      - name: Version matches the tag
-        if: startsWith(github.ref, 'refs/tags/')
-        run: test "v$(node -p "require('./src-tauri/tauri.conf.json').version")" = "$GITHUB_REF_NAME"
       - run: npx tauri build --target ${{ matrix.target }}
 
       - name: The app starts and stays open
@@ -117,28 +114,36 @@ jobs:
           if-no-files-found: error
 
   release:
-    if: startsWith(github.ref, 'refs/tags/')
     needs: [test, package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: out
           merge-multiple: true
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Check the set of files
+        working-directory: out
         run: |
-          cd out
           # One of each, or the website would link to something missing
           for f in windows-x64.exe windows-x64.msi windows-arm64.exe macos.dmg \
                    linux-x64.deb linux-x64.rpm linux-x64.AppImage \
                    linux-arm64.deb linux-arm64.rpm linux-arm64.AppImage; do
             test -s "lastwrite-$f"
           done
-          sha256sum lastwrite-* > SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --verify-tag \
-            --title "Lastwrite ${GITHUB_REF_NAME#v}" --notes-file ../RELEASE_NOTES.md *
+          sha256sum lastwrite-* | tee SHA256SUMS.txt
+      - name: Publish a new version
+        if: github.ref == 'refs/heads/main'
+        working-directory: out
+        run: |
+          version=$(jq -r .version ../src-tauri/tauri.conf.json)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released"
+            exit
+          fi
+          gh release create "v$version" --target "$GITHUB_SHA" \
+            --title "Lastwrite $version" --notes-file ../RELEASE_NOTES.md *

@@ -48,7 +48,7 @@ Every push is tested on all three systems. That includes `engine/tests/disk_imag
 
 ## Releasing
 
-Set the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/engine/Cargo.toml` and `src-tauri/tauri.conf.json`, update `RELEASE_NOTES.md`, then push a tag such as `v1.0.1`. The workflow builds every package and publishes the release. The website's buttons always point to the latest one.
+Set the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/engine/Cargo.toml` and `src-tauri/tauri.conf.json`, update `RELEASE_NOTES.md`, and merge to `main`. The workflow builds every package and publishes the release, unless that version already has one. The website's buttons always point to the latest one.
 
 ## The website on Vercel
 
