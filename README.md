@@ -1,68 +1,55 @@
-# 🧼 SecureWipe — Secure Data Wiping for Trustworthy IT Asset Recycling
+# Lastwrite
 
-A cross-platform, user-friendly, and verifiable data wiping tool built with **Tauri**, **Vue 3**, and **Rust** to promote secure e-waste recycling in India and beyond.
+Erase a drive, and prove it. A free desktop app for Windows, macOS and Linux that overwrites a whole drive, reads every byte back to check it, and gives you a signed report. It also erases single files and overwrites free space.
 
----
+![Lastwrite erasing a drive](site/public/shots/erasing-light.webp)
 
-## 🚨 Problem Statement
+**[Download the latest release](https://github.com/brittytino/secure-data-wiper-tauri-rust/releases/latest)**
 
-India generates over **1.75 million tonnes of e-waste annually**, but **data privacy concerns** prevent users from recycling old devices. Most tools for secure data sanitization are **either too technical, expensive, or unverifiable**, leading to over ₹50,000 crore worth of IT assets being hoarded in homes and offices.
+> This project was called SecureWipe. That version only simulated a wipe. If you have one of its certificates, the data is still on the drive.
 
-To address this, we’re building a **tamper-proof, auditable, and easy-to-use data wiping solution** that encourages responsible IT asset disposal, in alignment with global standards.
+## What it does
 
----
+- **Drives.** Unmounts the drive, overwrites it from the first sector to the last (zeros, random data, or three passes), then compares every byte. Bad sectors and drives that lie about saving are reported.
+- **Files and folders.** Overwrites, checks, renames and deletes. Links are removed, not followed.
+- **Free space.** Fills it with random data and releases it, for files you deleted earlier.
+- **Reports.** Signed with an Ed25519 key that belongs to the installation, saved as JSON or PDF. The app and the website can both check that a report was not edited.
 
-## 🎯 Objectives
+The drive the system runs from is locked. Before anything is written, the drive's model, serial number and size are compared again with what you picked.
 
-- ✅ **Securely wipe user data**, including hidden sectors like HPA/DCO and SSD remapped blocks.
-- ✅ **Generate digitally signed wipe certificates** (PDF + JSON) for each operation.
-- ✅ **One-click operation** for accessibility by non-technical users.
-- ✅ **Offline usability** for field technicians (bootable ISO/USB support).
-- ✅ **Enable 3rd-party verification** of wipe status for trust and compliance.
-- ✅ **Comply with NIST SP 800-88** data sanitization standards.
-- ✅ **Cross-platform** support: Windows, Linux, and Android (prototype).
+## What it cannot do
 
----
+- **Reach spare areas.** SSDs, USB sticks and SD cards keep some flash that software cannot address, and hard disks retire bad sectors. For secrets, also use the maker's secure-erase tool, or destroy the drive.
+- **Purge.** A drive erase follows what NIST SP 800-88 describes as Clear. It is not Purge, and nobody has certified this app.
+- **Prove who signed.** A valid signature shows a report has not changed. Compare the key with the one the sender gives you.
 
-## 🧱 Tech Stack
+## How it is built
 
-| Layer           | Technology                              |
-|-----------------|-----------------------------------------|
-| **Frontend**    | Vue 3, Vite, TypeScript                 |
-| **Backend**     | Rust, Tauri                             |
-| **Certificate** | JSON + Digital Signature, PDF (planned) |
-| **Tooling**     | GitHub Codespaces, Cargo, npm           |
-| **Packaging**   | Tauri CLI                               |
+| Path | What |
+| --- | --- |
+| `src-tauri/engine` | The erase engine in Rust, with one file per operating system in `src/platform` |
+| `src-tauri/src` | The Tauri shell. For drives it starts a second copy of itself with administrator rights, which only erases |
+| `src` | The app's interface, in Vue |
+| `site` | The website, with the 3D drive in three.js |
 
----
+You need Node 22, Rust, and [Tauri's system libraries](https://tauri.app/start/prerequisites/).
 
-## 🖥️ App Preview
-
-> A simple, elegant UI with step-by-step wipe status and certificate generation.
-
-🟡 **Coming soon**: Screenshots and demo GIFs.
-
----
-
-## 🛠️ How to Run (Dev Mode)
-
-### 📦 Requirements
-
-- **Rust & Cargo**
-- **Node.js & npm**
-- GitHub Codespaces or local dev environment
-- **Tauri CLI** (install via `cargo install tauri-cli`)
-
-### 🚀 Setup Instructions
-
-```bash
-# Clone the repo
-git clone https://github.com/yourusername/securewipe.git
-cd securewipe
-
-# Frontend setup
+```sh
 npm install
-npm run tauri dev  # Starts Vite dev server
+npm run tauri dev                 # the app
+npm run tauri build               # installers for this system
+cd src-tauri && cargo test -p lastwrite-engine --lib
 
-# In another terminal: Run Tauri dev
-cargo tauri dev
+npm --prefix site install
+npm --prefix site run dev         # the website
+```
+
+Every push is tested on all three systems. That includes `engine/tests/disk_image.rs`, which creates a disk image, formats and mounts it, erases it and inspects the result. It is meant for CI machines and does nothing unless told to.
+
+## Releasing
+
+Set the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/engine/Cargo.toml` and `src-tauri/tauri.conf.json`, update `RELEASE_NOTES.md`, then push a tag such as `v1.0.1`. The workflow builds every package and publishes the release. The website's buttons always point to the latest one.
+
+## The website on Vercel
+
+[Import the repository](https://vercel.com/new/import?s=https://github.com/brittytino/secure-data-wiper-tauri-rust) and deploy. `vercel.json` has all the settings.

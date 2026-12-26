@@ -172,7 +172,7 @@ export function createDrive(host: HTMLElement, still: boolean) {
     new MeshBasicMaterial({ map: shadow(), transparent: true, depthWrite: false }), drive, 0.6, -2.9, 0.8);
 
   // Camera for each of the four stops: angle around, angle from above, distance
-  const stops = [[0.66, 0.86, 31], [0.2, 0.26, 32], [-0.34, 0.52, 31], [0.42, 0.66, 32]];
+  const stops = [[0.66, 0.86, 33], [0.2, 0.26, 32], [-0.34, 0.52, 31], [0.42, 0.66, 32]];
   let spin = 0, wide = true;
 
   function set(s: number, dt: number) {
