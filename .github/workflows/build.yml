@@ -1,0 +1,144 @@
+name: Build
+
+# Every push is tested and packaged. A tag such as v1.0.0 also publishes the
+# packages as a GitHub release, which is where the website's buttons point.
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: src-tauri/engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: test
+      - run: cargo test --lib
+      # Erases a real disk image that the test creates on this throwaway machine
+      - name: Erase a disk image
+        env:
+          LASTWRITE_TEST_IMAGES: "1"
+        run: |
+          cargo test --test disk_image --no-run
+          if [ "$RUNNER_OS" = Windows ]; then
+            cargo test --test disk_image -- --nocapture
+          else
+            sudo -E env "PATH=$PATH" "$(command -v cargo)" test --test disk_image -- --nocapture
+            sudo chown -R "$(id -u)" ../target ~/.cargo
+          fi
+
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows-x64, target: x86_64-pc-windows-msvc }
+          - { os: windows-latest, name: windows-arm64, target: aarch64-pc-windows-msvc }
+          - { os: macos-latest, name: macos, target: universal-apple-darwin }
+          - { os: ubuntu-22.04, name: linux-x64, target: x86_64-unknown-linux-gnu }
+          - { os: ubuntu-22.04-arm, name: linux-arm64, target: aarch64-unknown-linux-gnu }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Linux libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev libxdo-dev libssl-dev patchelf xdg-utils xvfb
+      - run: |
+          if [ "${{ matrix.target }}" = universal-apple-darwin ]; then
+            rustup target add x86_64-apple-darwin aarch64-apple-darwin
+          else
+            rustup target add ${{ matrix.target }}
+          fi
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          key: ${{ matrix.name }}
+      - run: npm ci
+      - name: Version matches the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: test "v$(node -p "require('./src-tauri/tauri.conf.json').version")" = "$GITHUB_REF_NAME"
+      - run: npx tauri build --target ${{ matrix.target }}
+
+      - name: The app starts and stays open
+        if: matrix.name != 'windows-arm64'
+        run: |
+          bin=src-tauri/target/${{ matrix.target }}/release/lastwrite
+          case $RUNNER_OS in
+            Linux) xvfb-run -a "$bin" & ;;
+            *) "$bin" & ;;
+          esac
+          pid=$!
+          sleep 15
+          kill -0 $pid
+          kill $pid
+
+      - name: Collect
+        run: |
+          mkdir out
+          cd src-tauri/target/${{ matrix.target }}/release/bundle
+          for ext in exe msi dmg deb rpm AppImage; do
+            find . -name "*.$ext" -type f -exec cp {} "$GITHUB_WORKSPACE/out/lastwrite-${{ matrix.name }}.$ext" \;
+          done
+          ls -l "$GITHUB_WORKSPACE/out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [test, package]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          # One of each, or the website would link to something missing
+          for f in windows-x64.exe windows-x64.msi windows-arm64.exe macos.dmg \
+                   linux-x64.deb linux-x64.rpm linux-x64.AppImage \
+                   linux-arm64.deb linux-arm64.rpm linux-arm64.AppImage; do
+            test -s "lastwrite-$f"
+          done
+          sha256sum lastwrite-* > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "Lastwrite ${GITHUB_REF_NAME#v}" --notes-file ../RELEASE_NOTES.md *

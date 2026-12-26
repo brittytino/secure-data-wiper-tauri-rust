@@ -1,0 +1,34 @@
+[package]
+name = "lastwrite-engine"
+version = "1.0.0"
+edition = "2021"
+description = "Overwrite, read back and certify: the erase engine behind Lastwrite"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+getrandom = "0.3"
+rand_chacha = { version = "0.9", default-features = false }
+ed25519-dalek = "2"
+sha2 = "0.10"
+base64 = "0.22"
+hostname = "0.4"
+sysinfo = { version = "0.37", default-features = false, features = ["disk", "system"] }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+plist = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+  "Win32_Foundation", "Win32_Storage_FileSystem", "Win32_System_IO",
+  "Win32_System_Ioctl", "Win32_Security", "Win32_UI_Shell",
+  "Win32_System_Threading", "Win32_System_Registry", "Win32_UI_WindowsAndMessaging",
+] }
+
+[dev-dependencies]
+tempfile = "3"

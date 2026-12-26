@@ -1,3 +1,6 @@
-
-# Node modules (ignore for Node.js/Tauri projects)
-/node_modules/
+node_modules/
+dist/
+target/
+*.local
+.DS_Store
+.vercel/

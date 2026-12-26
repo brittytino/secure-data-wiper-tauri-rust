@@ -1,43 +1,31 @@
 {
-  "name": "wiper-teamheisenbug",
+  "name": "lastwrite",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
+  "description": "Erase drives, files and free space, then prove it",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
-    "preview": "vite preview",
     "tauri": "tauri"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.2.0",
     "@tauri-apps/api": "^2.8.0",
-    "@tauri-apps/plugin-opener": "^2",
-    "@tauri-apps/plugin-shell": "^2.3.1",
+    "@tauri-apps/plugin-dialog": "^2.4.0",
     "vue": "^3.5.13"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.1.13",
-    "@tauri-apps/cli": "^2",
-    "@vitejs/plugin-vue": "^5.2.1",
-    "prettier-plugin-tailwindcss": "^0.6.14",
-    "tailwindcss": "^4.1.13",
-    "typescript": "~5.6.2",
-    "vite": "^6.0.3",
-    "vue-tsc": "^2.1.10"
+    "@tauri-apps/cli": "^2.8.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "typescript": "~5.9.0",
+    "vite": "^7.1.0",
+    "vue-tsc": "^3.1.0"
   },
-  "description": "sih problem solution",
-  "main": "index.js",
+  "author": "brittytino",
+  "license": "ISC",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/brittytino/secure-data-wiper-tauri-rust.git"
-  },
-  "keywords": [
-    "wiping"
-  ],
-  "author": "brittytino",
-  "license": "ISC",
-  "bugs": {
-    "url": "https://github.com/brittytino/secure-data-wiper-tauri-rust/issues"
-  },
-  "homepage": "https://github.com/brittytino/secure-data-wiper-tauri-rust#readme"
+  }
 }
