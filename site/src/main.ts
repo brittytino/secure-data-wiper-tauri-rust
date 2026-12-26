@@ -11,7 +11,7 @@ interface System { name: string; ua: RegExp; main: [string, string]; more: [stri
 const SYSTEMS: System[] = [
   {
     name: "Windows", ua: /Windows/, main: ["windows-x64.exe", "Installer"],
-    more: [["windows-x64.msi", "MSI package"], ["windows-arm64.exe", "Installer for ARM"]],
+    more: [["windows-x64.msi", "MSI package"], ["windows-arm64.exe", "Installer for ARM"], ["windows-arm64.msi", "MSI package, ARM"]],
     note: "Windows 10 and 11. When SmartScreen appears, choose More info, then Run anyway.",
   },
   {

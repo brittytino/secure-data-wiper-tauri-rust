@@ -130,7 +130,7 @@ jobs:
         working-directory: out
         run: |
           # One of each, or the website would link to something missing
-          for f in windows-x64.exe windows-x64.msi windows-arm64.exe macos.dmg \
+          for f in windows-x64.exe windows-x64.msi windows-arm64.exe windows-arm64.msi macos.dmg \
                    linux-x64.deb linux-x64.rpm linux-x64.AppImage \
                    linux-arm64.deb linux-arm64.rpm linux-arm64.AppImage; do
             test -s "lastwrite-$f"
