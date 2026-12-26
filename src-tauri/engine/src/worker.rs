@@ -78,7 +78,9 @@ pub fn converse(
         match listener.accept() {
             Ok((s, _)) => {
                 s.set_nonblocking(false)?;
-                s.set_read_timeout(Some(Duration::from_secs(5)))?;
+                // macOS refuses this once the other end has closed, and then no
+                // read can block anyway, so a failure here is harmless
+                let _ = s.set_read_timeout(Some(Duration::from_secs(5)));
                 let mut r = BufReader::new(s);
                 let mut hello = String::new();
                 // Some other program knocking on the port is ignored
@@ -99,8 +101,9 @@ pub fn converse(
         }
     };
     let mut w = reader.get_ref().try_clone()?;
-    send(&mut w, job)?;
-    reader.get_ref().set_read_timeout(Some(Duration::from_millis(200)))?;
+    // If the helper is already gone, reading below says so more clearly
+    let _ = send(&mut w, job);
+    let _ = reader.get_ref().set_read_timeout(Some(Duration::from_millis(200)));
     let mut line = Vec::new();
     let mut told = false;
     loop {

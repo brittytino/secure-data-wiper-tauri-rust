@@ -46,7 +46,6 @@ async function save(f: "json" | "pdf") {
       <h1>{{ heading }}</h1>
       <p>Report {{ r.id }}</p>
     </header>
-    <dl><template v-for="([k, v], i) in rows" :key="i"><dt>{{ k }}</dt><dd>{{ v }}</dd></template></dl>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div class="actions">
       <template v-if="saveable">
@@ -55,5 +54,6 @@ async function save(f: "json" | "pdf") {
       </template>
       <slot />
     </div>
+    <dl><template v-for="([k, v], i) in rows" :key="i"><dt>{{ k }}</dt><dd>{{ v }}</dd></template></dl>
   </article>
 </template>

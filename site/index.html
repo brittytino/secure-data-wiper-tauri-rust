@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lastwrite: erase a drive and prove it</title>
+    <meta name="description" content="A free app for Windows, macOS and Linux that overwrites a drive, reads every byte back, and signs a report of what happened." />
+    <meta name="theme-color" content="#f0502a" />
+    <meta property="og:title" content="Lastwrite" />
+    <meta property="og:description" content="Overwrite a drive, read every byte back, and keep a signed report." />
+    <meta property="og:image" content="%ORIGIN%/preview.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#words">Skip to content</a>
+    <header class="bar">
+      <a class="brand" href="#top"><img src="/icon.svg" alt="" width="32" height="32" />Lastwrite</a>
+      <nav aria-label="Main">
+        <a href="#app">The app</a><a href="#limits">Limits</a><a href="#check">Check a report</a>
+        <a class="get" href="#download">Download</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <div class="stage" id="stage">
+        <div class="view" id="view" role="img" aria-label="An open hard drive. As you scroll, its recorded tracks are wiped, checked, and the lid closes with a report on it."></div>
+        <div class="words" id="words">
+          <section class="hero" id="hero">
+            <h1>Erase the drive before it leaves your hands.</h1>
+            <p>Deleting files, or formatting, can leave the data where it was. Lastwrite overwrites the whole drive, reads it back to check, and gives you a signed report.</p>
+            <div class="act">
+              <a class="button" id="main-download" href="#download">Download</a>
+              <a href="https://github.com/brittytino/secure-data-wiper-tauri-rust">Source on GitHub</a>
+            </div>
+            <p class="small" id="main-note">Free, for Windows, macOS and Linux.</p>
+          </section>
+          <section class="step"><div>
+            <h2>It writes over everything</h2>
+            <p>From the first sector to the last, below partitions and file systems. One pass of zeros or random data, or three passes if your policy asks for them.</p>
+          </div></section>
+          <section class="step"><div>
+            <h2>Then it reads everything back</h2>
+            <p>Every byte is compared with what should be there. A worn sector, or a fake drive that only pretends to save, shows up as an error and the report says so.</p>
+          </div></section>
+          <section class="step"><div>
+            <h2>And signs what happened</h2>
+            <p>Drive, serial number, method, byte counts, errors and times, as a PDF to print and a signed file that shows if anyone edits it.</p>
+          </div></section>
+        </div>
+      </div>
+
+      <section class="band" id="app">
+        <h2>Pick a drive, confirm its serial number, wait</h2>
+        <div class="tabs" role="tablist" aria-label="Screens" id="tabs"></div>
+        <figure id="shot" role="tabpanel">
+          <picture><source media="(prefers-color-scheme: dark)" id="shot-dark" /><img id="shot-img" width="2160" height="1440" alt="" /></picture>
+          <figcaption id="shot-text"></figcaption>
+        </figure>
+      </section>
+
+      <section class="band ink" id="limits">
+        <h2>What it can and cannot reach</h2>
+        <p class="lead">Software can only overwrite what a drive lets it address. Know which case you are in before you trust any eraser, this one included.</p>
+        <div class="table">
+          <table>
+            <thead><tr><th>You have</th><th>Lastwrite does</th><th>What can remain</th></tr></thead>
+            <tbody>
+              <tr><th>A hard disk</th><td>Overwrites and checks every sector the drive offers</td><td>Sectors the drive retired before the erase</td></tr>
+              <tr><th>An SSD, USB stick or SD card</th><td>Overwrites and checks every address the drive offers</td><td>Fragments in spare flash. For secrets, also run the maker's secure erase, or destroy it</td></tr>
+              <tr><th>Single files or folders</th><td>Overwrites, checks, renames and deletes them</td><td>Backups, snapshots and older copies. On an SSD, possibly the original</td></tr>
+              <tr><th>Files you already deleted</th><td>Fills the free space with random data, then releases it</td><td>Names of old files, and small scraps in the last 128 MB it leaves free</td></tr>
+              <tr><th>The drive your computer runs from</th><td>Refuses. It is locked in the list</td><td>Everything. Connect the drive to another computer and erase it there</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="band split" id="check">
+        <div>
+          <h2>Check a report</h2>
+          <p>Someone gave you a Lastwrite report with a used drive? Open the <code>.json</code> file here. It is checked in your browser and is not uploaded.</p>
+          <p>A valid signature means the report has not changed since it was signed. It does not tell you who signed it, so compare the key with the one the sender gives you.</p>
+          <div class="act">
+            <label class="button"><input type="file" id="file" accept=".json,application/json" />Choose a file</label>
+            <button id="try">Try a sample</button><button id="tamper">Try an edited one</button>
+          </div>
+        </div>
+        <div class="slip" id="slip" aria-live="polite"><p>Drop a report here</p></div>
+      </section>
+
+      <section class="band oxide" id="download">
+        <h2>Download Lastwrite <span id="version"></span></h2>
+        <div class="systems" id="systems"></div>
+        <p class="small">Every file comes from the project's <a href="https://github.com/brittytino/secure-data-wiper-tauri-rust/releases">GitHub releases</a>, with <a href="https://github.com/brittytino/secure-data-wiper-tauri-rust/releases/latest/download/SHA256SUMS.txt">checksums</a>.</p>
+      </section>
+
+      <section class="band" id="questions">
+        <h2>Before you start</h2>
+        <div class="faq">
+          <details><summary>Can I use the drive afterwards?</summary><p>Yes. It will be empty, without partitions, so format it as you would a new one.</p></details>
+          <details><summary>How long does it take?</summary><p>The drive's own speed decides. It is written once and read once, so a 2 TB hard disk at 170 MB/s needs about six and a half hours. Three passes take twice as long.</p></details>
+          <details><summary>Why does my computer warn me about the app?</summary><p>Windows and macOS warn about apps that are not signed with a paid developer certificate, and Lastwrite is not. The download section shows how to open it. The source is public, and the release files are built from it on GitHub.</p></details>
+          <details><summary>Does it meet NIST SP 800-88?</summary><p>A whole-drive erase follows the overwrite-and-verify approach that NIST SP 800-88 describes as Clear. It does not perform Purge or Destroy, and Lastwrite has not been certified by anyone.</p></details>
+          <details><summary>I have a certificate from SecureWipe, the old name</summary><p>Do not rely on it. That version was a prototype that only simulated the erase, and the data is still on the drive. Erase it again with Lastwrite.</p></details>
+        </div>
+      </section>
+    </main>
+    <footer class="band ink">
+      <a class="brand" href="#top"><img src="/icon.svg" alt="" width="32" height="32" />Lastwrite</a>
+      <p>An erase cannot be undone. Back up first.</p>
+      <nav aria-label="Project"><a href="https://github.com/brittytino/secure-data-wiper-tauri-rust">Source</a><a href="https://github.com/brittytino/secure-data-wiper-tauri-rust/issues">Report a problem</a><a href="https://github.com/brittytino/secure-data-wiper-tauri-rust/releases">All releases</a></nav>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

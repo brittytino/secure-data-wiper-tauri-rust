@@ -1,0 +1,35 @@
+{
+  "report": {
+    "format": "lastwrite-report/1",
+    "id": "LW-SAMPLE-000000",
+    "app_version": "1.0.0",
+    "result": "erased",
+    "target": {
+      "kind": "drive",
+      "name": "Sample drive",
+      "serial": "SAMPLE-0000",
+      "location": "/dev/sda",
+      "size_bytes": 2000398934016,
+      "bus": "sata",
+      "media": "hdd"
+    },
+    "method": "1 pass, zeros",
+    "standard": "Overwrite and full read-back, as described for Clear in NIST SP 800-88",
+    "bytes_written": 2000398934016,
+    "bytes_verified": 2000398934016,
+    "mismatched_bytes": 0,
+    "unwritable_bytes": 0,
+    "items": 1,
+    "problems": [],
+    "limits": [
+      "Sectors the drive retired before this erase cannot be reached by software."
+    ],
+    "started_at": "2026-11-14T08:02:00Z",
+    "finished_at": "2026-11-14T14:31:00Z",
+    "duration_secs": 23340,
+    "computer": "sample",
+    "os": "Sample report, no drive was erased"
+  },
+  "public_key": "/M51Z5D4bfItffgQpu+mxcwmXa/5o8lNNdRNy3XSWdA=",
+  "signature": "iKR+6MRV3E6kVnta8ewFoe7UWB4UmUpAmDZRNJc8ljkI9io4qzIXdy8VLwGd++YJV6aaB1EQjbb2E0pZfEoRCQ=="
+}

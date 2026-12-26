@@ -78,7 +78,10 @@ impl Image {
     fn diskpart(&self, body: &str) -> String {
         let f = self.dir.path().join("script.txt");
         std::fs::write(&f, body.replace("IMG", self.dir.path().join("disk.vhd").to_str().unwrap())).unwrap();
-        sh("diskpart", &["/s", f.to_str().unwrap()])
+        let o = Command::new("diskpart").args(["/s", f.to_str().unwrap()]).output().unwrap();
+        let text = String::from_utf8_lossy(&o.stdout).to_string();
+        println!("{text}");
+        text
     }
     fn attach() -> (Self, String) {
         let i = Image { dir: tempfile::tempdir().unwrap(), path: None };
@@ -87,6 +90,8 @@ impl Image {
     }
     fn contents(&self) -> Vec<u8> {
         self.diskpart("select vdisk file=\"IMG\"\r\ndetach vdisk\r\n");
+        // Reading needs it detached. Windows may have done that by itself once
+        // the last volume was gone, so only the read below decides.
         std::fs::read(self.dir.path().join("disk.vhd")).unwrap()
     }
 }
