@@ -1,6 +1,6 @@
 [package]
 name = "lastwrite"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Erase drives, files and free space, then prove it"
 

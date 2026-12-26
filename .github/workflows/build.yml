@@ -86,27 +86,63 @@ jobs:
       - run: npm ci
       - run: npx tauri build --target ${{ matrix.target }}
 
-      - name: The app starts and stays open
-        if: matrix.name != 'windows-arm64'
-        run: |
-          bin=src-tauri/target/${{ matrix.target }}/release/lastwrite
-          case $RUNNER_OS in
-            Linux) xvfb-run -a "$bin" & ;;
-            *) "$bin" & ;;
-          esac
-          pid=$!
-          sleep 15
-          kill -0 $pid
-          kill $pid
-
       - name: Collect
         run: |
           mkdir out
+          version=$(jq -r .version src-tauri/tauri.conf.json)
+          case ${{ matrix.name }} in
+            windows-*) kinds="exe msi" ;;
+            macos) kinds=dmg ;;
+            linux-*) kinds="deb rpm AppImage" ;;
+          esac
           cd src-tauri/target/${{ matrix.target }}/release/bundle
-          for ext in exe msi dmg deb rpm AppImage; do
-            find . -name "*.$ext" -type f -exec cp {} "$GITHUB_WORKSPACE/out/lastwrite-${{ matrix.name }}.$ext" \;
+          for ext in $kinds; do
+            # Tauri leaves its own tools here too, so match the app and version, and expect one
+            find . -name "Lastwrite*$version*.$ext" -type f > found
+            cat found
+            test "$(wc -l < found)" -eq 1
+            cp "$(cat found)" "$GITHUB_WORKSPACE/out/lastwrite-${{ matrix.name }}.$ext"
           done
           ls -l "$GITHUB_WORKSPACE/out"
+
+      - name: The shipped files install and open
+        if: matrix.name != 'windows-arm64'
+        run: |
+          stays_open() {
+            echo "Opening: $*"
+            "$@" &
+            pid=$!
+            sleep 15
+            kill -0 $pid
+            kill $pid
+            wait $pid || true
+          }
+          cd out
+          case $RUNNER_OS in
+            Linux)
+              sudo apt-get install -y -qq ./*.deb
+              stays_open xvfb-run -a /usr/bin/lastwrite
+              chmod +x ./*.AppImage
+              export APPIMAGE_EXTRACT_AND_RUN=1
+              stays_open xvfb-run -a ./*.AppImage
+              docker run --rm -v "$PWD:/out:ro" fedora:latest sh -c \
+                'dnf install -y -q /out/*.rpm && ldd /usr/bin/lastwrite > /tmp/libs && ! grep "not found" /tmp/libs'
+              ;;
+            macOS)
+              hdiutil attach -nobrowse -mountpoint /tmp/lastwrite ./*.dmg
+              cp -R /tmp/lastwrite/Lastwrite.app /Applications/
+              hdiutil detach /tmp/lastwrite
+              stays_open /Applications/Lastwrite.app/Contents/MacOS/lastwrite
+              ;;
+            Windows)
+              export MSYS_NO_PATHCONV=1
+              ./lastwrite-windows-x64.exe /S
+              stays_open "$(cygpath "$LOCALAPPDATA")/Lastwrite/lastwrite.exe"
+              msiexec /i lastwrite-windows-x64.msi /qn
+              stays_open "$(cygpath "$PROGRAMFILES")/Lastwrite/lastwrite.exe"
+              ;;
+          esac
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

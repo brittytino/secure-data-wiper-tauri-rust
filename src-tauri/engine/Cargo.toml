@@ -1,6 +1,6 @@
 [package]
 name = "lastwrite-engine"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2021"
 description = "Overwrite, read back and certify: the erase engine behind Lastwrite"
 

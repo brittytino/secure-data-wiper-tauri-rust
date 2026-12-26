@@ -2,6 +2,8 @@ Lastwrite overwrites a drive, reads every byte back to check it, and gives you a
 
 **This is the first version that erases anything.** Earlier code in this repository, named SecureWipe, only simulated a wipe and produced a certificate for it. If you relied on one of those certificates, the data is still on the drive.
 
+**Fixed in 1.0.1.** The `.AppImage` files in 1.0.0 contained a packaging tool instead of Lastwrite. If you downloaded one, use the file below. The other 1.0.0 files were correct.
+
 | System | File |
 | --- | --- |
 | Windows 10 and 11 | `lastwrite-windows-x64.exe`, or `.msi` for managed installs. `windows-arm64` for Snapdragon PCs |
