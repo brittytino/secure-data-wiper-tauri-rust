@@ -53,3 +53,7 @@ Set the version in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/engine/Car
 ## The website on Vercel
 
 [Import the repository](https://vercel.com/new/import?s=https://github.com/brittytino/secure-data-wiper-tauri-rust) and deploy. `vercel.json` has all the settings.
+
+## License
+
+[MIT](LICENSE)

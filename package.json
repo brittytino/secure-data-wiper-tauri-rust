@@ -23,7 +23,7 @@
     "vue-tsc": "^3.1.0"
   },
   "author": "brittytino",
-  "license": "ISC",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/brittytino/secure-data-wiper-tauri-rust.git"
