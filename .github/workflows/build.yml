@@ -136,10 +136,17 @@ jobs:
               ;;
             Windows)
               export MSYS_NO_PATHCONV=1
-              ./lastwrite-windows-x64.exe /S
-              stays_open "$(cygpath "$LOCALAPPDATA")/Lastwrite/lastwrite.exe"
+              # The .msi goes first: it reuses the folder a previous install left in the registry
+              installed() { for _ in $(seq 60); do [ -f "$1" ] && return; sleep 1; done; echo "Missing: $1"; return 1; }
+              msi="$(cygpath "$PROGRAMFILES")/Lastwrite/lastwrite.exe"
               msiexec /i lastwrite-windows-x64.msi /qn
-              stays_open "$(cygpath "$PROGRAMFILES")/Lastwrite/lastwrite.exe"
+              installed "$msi"
+              stays_open "$msi"
+              msiexec /x lastwrite-windows-x64.msi /qn
+              setup="$(cygpath "$LOCALAPPDATA")/Lastwrite/lastwrite.exe"
+              ./lastwrite-windows-x64.exe /S
+              installed "$setup"
+              stays_open "$setup"
               ;;
           esac
 
