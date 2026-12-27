@@ -142,6 +142,9 @@ jobs:
               msiexec /i lastwrite-windows-x64.msi /qn
               installed "$msi"
               stays_open "$msi"
+              # WebView2 outlives the app for a moment and would lock the next copy out of its data folder
+              taskkill /F /T /IM msedgewebview2.exe || true
+              sleep 5
               msiexec /x lastwrite-windows-x64.msi /qn
               setup="$(cygpath "$LOCALAPPDATA")/Lastwrite/lastwrite.exe"
               ./lastwrite-windows-x64.exe /S
