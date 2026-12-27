@@ -139,14 +139,14 @@ jobs:
               # The .msi goes first: it reuses the folder a previous install left in the registry
               installed() { for _ in $(seq 60); do [ -f "$1" ] && return; sleep 1; done; echo "Missing: $1"; return 1; }
               msi="$(cygpath "$PROGRAMFILES")/Lastwrite/lastwrite.exe"
+              # A data folder each, because WebView2 can hold on to the first one after the app closes
+              export WEBVIEW2_USER_DATA_FOLDER="$RUNNER_TEMP\\webview-msi"
               msiexec /i lastwrite-windows-x64.msi /qn
               installed "$msi"
               stays_open "$msi"
-              # WebView2 outlives the app for a moment and would lock the next copy out of its data folder
-              taskkill /F /T /IM msedgewebview2.exe || true
-              sleep 5
               msiexec /x lastwrite-windows-x64.msi /qn
               setup="$(cygpath "$LOCALAPPDATA")/Lastwrite/lastwrite.exe"
+              export WEBVIEW2_USER_DATA_FOLDER="$RUNNER_TEMP\\webview-setup"
               ./lastwrite-windows-x64.exe /S
               installed "$setup"
               stays_open "$setup"
